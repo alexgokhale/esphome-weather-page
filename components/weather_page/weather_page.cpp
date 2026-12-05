@@ -93,10 +93,11 @@ static Sprite text_sprite(const std::string &text, Color color, bool big = false
     }
     const assets::Glyph *glyph = find_glyph(code, big);
     if (glyph == nullptr) continue;
+    // top is -1 for glyphs that reach above the capitals, like "&"
     for (int row = 0; row < glyph->rows; row++) {
       uint16_t bits = glyph->bits[row];
       for (int col = 0; col < 16; col++) {
-        if (bits & (1 << (15 - col))) out.push_back({x + col, y + row, color});
+        if (bits & (1 << (15 - col))) out.push_back({x + col, y + glyph->top + row, color});
       }
     }
     x += glyph->advance;
