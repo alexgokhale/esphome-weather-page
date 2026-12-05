@@ -10,6 +10,7 @@
 
 #include "esphome/core/color.h"
 #include "esphome/core/component.h"
+#include "esphome/core/static_task.h"
 #include "esphome/components/display/display.h"
 
 namespace esphome::weather_page {
@@ -57,6 +58,8 @@ class WeatherPage : public PollingComponent {
   void set_under_now(UnderNow under) { this->under_now_ = under; }
   void set_divider(bool divider) { this->divider_ = divider; }
 
+  void set_task_stack_in_psram(bool psram) { this->task_stack_in_psram_ = psram; }
+
  protected:
   static void fetch_task_(void *arg);
   void fetch_();
@@ -86,7 +89,8 @@ class WeatherPage : public PollingComponent {
   std::optional<Weather> weather_;
   uint32_t last_success_ms_{0};
 
-  TaskHandle_t fetch_task_handle_{nullptr};
+  StaticTask task_;
+  bool task_stack_in_psram_{false};
 };
 
 }  // namespace esphome::weather_page

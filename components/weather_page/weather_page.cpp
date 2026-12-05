@@ -188,14 +188,18 @@ static std::vector<float> spread(const std::vector<int> &widths, int left, int r
 }
 
 void WeatherPage::setup() {
-  xTaskCreate(&WeatherPage::fetch_task_, "weather_page", 12288, this, 1, &this->fetch_task_handle_);
+  if (!this->task_.create(&WeatherPage::fetch_task_, "weather_page", 12288, this, 1, this->task_stack_in_psram_)) {
+    ESP_LOGE(TAG, "Couldn't start the fetch task");
+    this->mark_failed();
+    return;
+  }
   this->set_timeout("first_fetch", 15000, [this]() { this->update(); });
 }
 
 void WeatherPage::update() {
   // Wake the fetch task
-  if (this->fetch_task_handle_ != nullptr) {
-    xTaskNotifyGive(this->fetch_task_handle_);
+  if (this->task_.is_created()) {
+    xTaskNotifyGive(this->task_.get_handle());
   }
 }
 
